@@ -1,0 +1,181 @@
+
+
+\documentclass[12pt,a4paper]{article}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Code formatting
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray!70},
+    stringstyle=\color{green!50!black}
+}
+
+\geometry{margin=1in}
+
+\title{Trading Strategies Optimization Script \\ \large Documentation}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+\newpage
+
+%--------------------------------------------------------
+\section{Overview}
+This document describes the main script for generating trading strategies using historical return data and optional ESG scores. 
+
+The framework supports multiple optimization methods, including:
+\begin{itemize}
+    \item Mean-Variance
+    \item Mean-CVaR
+    \item Distributionally Robust Mean-CVaR (DRO-CVaR)
+    \item ESG-adjusted variations of the above
+\end{itemize}
+
+The script is modular, with helper functions stored in a dedicated \texttt{Functions/} directory.
+
+%--------------------------------------------------------
+\section{Workflow}
+The script follows these main steps:
+
+\begin{enumerate}
+    \item Setup environment
+    \begin{itemize}
+        \item Detect working directory.
+        \item Load helper functions and user-defined sources.
+    \end{itemize}
+    \item Define model inputs
+    \begin{itemize}
+        \item Historical price data
+        \item Optional ESG data
+        \item User-defined parameters
+    \end{itemize}
+    \item Run optimization loop
+    \begin{itemize}
+        \item Build parameter grid
+        \item Execute strategy for each parameter combination
+        \item Track timing
+    \end{itemize}
+    \item Save results as RData file
+\end{enumerate}
+
+%--------------------------------------------------------
+\section{Inputs and Parameters}
+
+\subsection{Data Inputs}
+\begin{itemize}
+    \item \textbf{Price Data:} \texttt{Eurostoxx600/Prices\_Eurostoxx600\_clean.txt}
+    \item \textbf{Optional ESG Data:}
+    \begin{itemize}
+        \item Bloomberg ESG Score
+        \item Refinitiv ESG Score
+        \item TrueValue Adjusted Insight
+        \item S\&P ESG Score
+        \item Morningstar ESG Score
+    \end{itemize}
+\end{itemize}
+
+\subsection{Model Parameters}
+\begin{longtable}{|p{4cm}|p{10cm}|}
+\hline
+\textbf{Parameter} & \textbf{Description} \\ \hline
+\texttt{t\_start}, \texttt{t\_end} & Time horizon for analysis. \\ \hline
+\texttt{t\_hold} & Rebalancing frequency (days). \\ \hline
+\texttt{t\_w} & Formation window length (days). \\ \hline
+\texttt{Xo} & Initial portfolio value. \\ \hline
+\texttt{Optim\_Type} & Optimization method (MeanVar, MeanCVaR, etc.). \\ \hline
+\texttt{epsilons} & Wasserstein radius (DRO models). \\ \hline
+\texttt{alphas} & Risk-return tradeoff parameter. \\ \hline
+\texttt{betas} & CVaR confidence level. \\ \hline
+\texttt{lambdas} & ESG weight parameter. \\ \hline
+\texttt{kappa} & ESG k-sum penalty parameter. \\ \hline
+\texttt{N} & Number of simulations. \\ \hline
+\texttt{c\_p}, \texttt{c\_m} & Transaction costs (buy/sell). \\ \hline
+\texttt{toc} & Turnover constraint. \\ \hline
+\end{longtable}
+
+%--------------------------------------------------------
+\section{Optimization Strategies}
+The following optimization methods are supported:
+
+\begin{itemize}
+    \item \textbf{MeanVar} \\
+    Classical mean-variance optimization.
+    
+    \item \textbf{MeanCVaR, MeanCVaR\_ESG} \\
+    Conditional Value-at-Risk (CVaR) optimization with optional ESG integration.
+    
+    \item \textbf{DROMeanCVaR, DROMeanCVaR\_ESG} \\
+    Distributionally robust optimization under CVaR with ESG.
+    
+    \item \textbf{MeanVaR\_ksum\_ESG} \\
+    Value-at-Risk optimization with ESG $k$-sum penalty.
+\end{itemize}
+
+%--------------------------------------------------------
+\section{Source Function}
+The helper function \texttt{Source(d)} initializes the optimization framework:
+
+\begin{itemize}
+    \item Verifies that the required package \texttt{Rmosek} is installed.
+    \item Sources the main strategy and utility functions from the directory \texttt{d}, including:
+    \begin{itemize}
+        \item \texttt{Dynamic\_Strategy.R}, \texttt{initialize\_strategy.R}
+        \item Optimization methods:
+            \begin{itemize}
+                \item \texttt{Mean\_Variance\_esg\_opt.R}
+                \item \texttt{Mean\_CVaR\_esg\_opt.R}
+                \item \texttt{DRO\_Mean\_CVaR\_esg\_opt.R}
+                \item \texttt{Mean\_Variance\_ksum\_esg\_opt.R}
+            \end{itemize}
+        \item Utility functions:
+            \begin{itemize}
+                \item \texttt{Normalize.R}
+                \item \texttt{EquallyWeighted.R}
+                \item \texttt{Table\_Print.R}
+            \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+This function ensures that all optimization routines and utilities are loaded before running the main script.
+
+%--------------------------------------------------------
+\section{Code Snippets}
+\subsection{Running the Script}
+\begin{lstlisting}[language=R]
+# Run from RStudio or terminal
+source("Main_Script.R")
+\end{lstlisting}
+
+\subsection{Loading Results}
+\begin{lstlisting}[language=R]
+# Load results for analysis
+load("model_all_results.RData")
+str(results)
+\end{lstlisting}
+
+%--------------------------------------------------------
+\section{Outputs}
+\begin{itemize}
+    \item Results are saved as: \texttt{<model\_name>\_all\_results.RData}.
+    \item Each entry in \texttt{results} includes:
+    \begin{itemize}
+        \item Parameters used for the run.
+        \item Output of \texttt{Dynamic\_Strategy()} function.
+    \end{itemize}
+\end{itemize}
+
+
+
+\end{document}

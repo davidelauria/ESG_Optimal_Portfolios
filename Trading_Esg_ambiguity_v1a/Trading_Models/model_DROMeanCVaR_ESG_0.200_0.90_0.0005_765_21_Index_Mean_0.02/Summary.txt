@@ -1,0 +1,6 @@
+t_start;t_end;opt_typr;alpha;cvar_beta;epsilon;est_t_wind;cost_p;cost_m;lambda;esg_type;esg_file
+2017-06-01;2024-06-30;DROMeanCVaR_ESG;0.2;0.9;5e-04;765;2e-04;2e-04;0.02;Index_Mean;Eurostoxx600/Bloomberg_ESG_score_Eurostoxx600_clean.txt
+2017-06-01;2024-06-30;DROMeanCVaR_ESG;0.2;0.9;5e-04;765;2e-04;2e-04;0.02;Index_Mean;Eurostoxx600/Refinitiv_ESG_score_eurostoxx600_clean.txt
+2017-06-01;2024-06-30;DROMeanCVaR_ESG;0.2;0.9;5e-04;765;2e-04;2e-04;0.02;Index_Mean;Eurostoxx600/TrueValue_AdjustedInsight_Eurostoxx600_clean.txt
+2017-06-01;2024-06-30;DROMeanCVaR_ESG;0.2;0.9;5e-04;765;2e-04;2e-04;0.02;Index_Mean;Eurostoxx600/SP_ESG_score_Eurostoxx600_clean.txt
+2017-06-01;2024-06-30;DROMeanCVaR_ESG;0.2;0.9;5e-04;765;2e-04;2e-04;0.02;Index_Mean;Eurostoxx600/Morningstar_ESG_score_eurostoxx600_full_adj_clean.txt
